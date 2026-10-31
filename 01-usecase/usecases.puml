@@ -1,0 +1,50 @@
+@startuml
+!include ../style.puml
+left to right direction
+
+actor "Пациент" as patient
+actor "Врач" as doctor
+actor "Администратор" as admin
+actor "ЕМИАС" as emias <<system>>
+actor "Платёжный шлюз" as pay <<system>>
+actor "Сервис видеосвязи" as video <<system>>
+
+rectangle "Телемедицинская платформа" {
+  usecase "Записаться на консультацию" as UC_book
+  usecase "Оплатить консультацию" as UC_pay
+  usecase "Провести видеоконсультацию" as UC_consult
+  usecase "Назначить лечение" as UC_prescribe
+  usecase "Назначить повторный приём" as UC_repeat
+  usecase "Просмотреть медкарту" as UC_card
+  usecase "Отменить запись" as UC_cancel
+  usecase "Вести расписание врача" as UC_schedule
+  usecase "Синхронизировать данные с ЕМИАС" as UC_sync
+  usecase "Аутентифицировать пользователя" as UC_auth
+  usecase "Проверить статус оплаты" as UC_checkpay
+}
+
+patient -- UC_book
+patient -- UC_card
+patient -- UC_cancel
+doctor -- UC_consult
+doctor -- UC_prescribe
+doctor -- UC_repeat
+doctor -- UC_schedule
+admin -- UC_schedule
+emias -- UC_sync
+pay -- UC_pay
+video -- UC_consult
+
+UC_book ..> UC_auth : <<include>>
+UC_consult ..> UC_auth : <<include>>
+UC_prescribe ..> UC_auth : <<include>>
+UC_book ..> UC_checkpay : <<include>>
+
+UC_repeat ..> UC_book : <<extend>>
+UC_cancel ..> UC_book : <<extend>>
+
+usecase "Оплатить картой" as UC_pay_card
+usecase "Оплатить по СБП" as UC_pay_sbp
+UC_pay_card --|> UC_pay
+UC_pay_sbp --|> UC_pay
+@enduml
