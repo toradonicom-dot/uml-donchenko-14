@@ -1,0 +1,39 @@
+' style.puml — общий стиль для всех диаграмм
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Arial"
+skinparam defaultFontSize 13
+skinparam shadowing false
+
+skinparam class {
+  BackgroundColor #F5F9FF
+  BorderColor #2C5F8A
+  ArrowColor #2C5F8A
+  AttributeFontSize 12
+}
+
+skinparam usecase {
+  BackgroundColor #EAF2FB
+  BorderColor #2C5F8A
+  ArrowColor #2C5F8A
+}
+
+skinparam actor {
+  BackgroundColor #FFFFFF
+  BorderColor #2C5F8A
+}
+
+skinparam rectangle {
+  BorderColor #C97B1E
+  BackgroundColor #FDF6EC
+  BorderThickness 1.5
+}
+
+skinparam package {
+  BorderColor #C97B1E
+  BackgroundColor #FDF6EC
+}
+
+skinparam note {
+  BackgroundColor #FFF9D6
+  BorderColor #B8A23A
+}
