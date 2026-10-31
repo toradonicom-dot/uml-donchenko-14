@@ -1,0 +1,19 @@
+@startuml
+!include ../style.puml
+
+actor Пациент as p
+participant "Витрина" as ui
+participant "API записи" as api
+participant "Сервис расписания" as sched
+database "БД" as db
+
+p -> ui : выбрать врача и слот
+ui -> api : POST /appointments
+api -> sched : проверить доступность слота
+sched -> db : SELECT слот
+db -> sched : слот свободен
+sched -> api : OK
+api -> db : INSERT консультация
+api -> ui : подтверждение + ссылка
+ui -> p : запись подтверждена
+@enduml

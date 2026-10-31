@@ -1,0 +1,21 @@
+@startuml
+!include ../style.puml
+left to right direction
+
+actor "Пациент" as patient
+actor "Врач" as doctor
+actor "Администратор" as admin
+
+rectangle "Телемедицинская платформа" {
+  usecase "Записаться на консультацию" as UC1
+  usecase "Провести видеоконсультацию" as UC2
+  usecase "Назначить лечение" as UC3
+  usecase "Просмотреть медкарту" as UC4
+}
+
+patient -- UC1
+patient -- UC4
+doctor -- UC2
+doctor -- UC3
+admin -- UC4
+@enduml
