@@ -1,0 +1,44 @@
+@startuml
+!include ../style.puml
+title СЦ-02 «Провести видеоконсультацию»: исключения
+
+actor "Пациент" as patient
+actor "Врач" as doctor
+participant "Витрина" as ui
+participant "СервисКонсультаций" as svc
+database "БД" as db
+queue "Очередь ЕМИАС" as emias
+
+patient -> ui : подключиться(ссылка)
+activate ui
+ui -> svc : проверитьДоступ(id, пациент)
+activate svc
+
+alt Пациент не подключился за 15 минут
+  svc -> db : UPDATE статус='НЕЯВКА'
+  svc -> ui : отказ: неявка
+  ui -> patient : консультация отменена
+  
+else Врач не подключился
+  svc -> db : UPDATE статус='ОТМЕНЕНА_СИСТЕМОЙ'
+  svc -> svc : оформитьВозврат()
+  svc -> ui : отказ: врач недоступен
+  ui -> patient : возврат средств
+  
+else Ссылка просрочена
+  svc -> ui : отказ: ссылка недействительна
+  ui -> patient : запросите новую ссылку
+  
+else Всё в порядке
+  loop пока идёт консультация
+    svc -> svc : проверитьСоединение()
+  end
+  svc -> db : UPDATE статус='ЗАВЕРШЕНА'
+  svc ->> emias : ПередатьСведения(консультация)
+  svc -> ui : приём завершён
+  ui -> doctor : видеопоток закрыт
+end
+
+deactivate svc
+deactivate ui
+@enduml

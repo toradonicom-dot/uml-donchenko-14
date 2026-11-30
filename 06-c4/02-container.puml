@@ -1,0 +1,32 @@
+@startuml
+!include <C4/C4_Container>
+title Уровень 2 – Containers: Телемедицинская платформа
+
+Person(patient, "Пациент")
+Person(doctor, "Врач")
+
+System_Boundary(tm, "Телемедицинская платформа") {
+    Container(web, "Веб-клиент", "React", "Личный кабинет, расписание, запись")
+    Container(api, "Backend API", "Kotlin / Spring Boot", "Бизнес-логика, REST")
+    Container(worker, "Планировщик", "Kotlin", "Напоминания, синхронизация с ЕМИАС")
+    ContainerDb(db, "Основная БД", "PostgreSQL", "Пациенты, консультации, назначения")
+    ContainerQueue(queue, "Очередь событий", "RabbitMQ", "События для ЕМИАС")
+}
+
+System_Ext(emias, "ЕМИАС", "Гос. система")
+System_Ext(pay, "Платёжный шлюз", "Оплата")
+System_Ext(video, "Сервис видеосвязи", "WebRTC")
+
+Rel(patient, web, "Пользуется", "HTTPS")
+Rel(doctor, web, "Пользуется", "HTTPS")
+Rel(web, api, "Вызывает", "JSON/HTTPS")
+Rel(api, db, "Читает и пишет", "JDBC")
+Rel(api, queue, "Публикует события", "AMQP")
+Rel(queue, worker, "Доставляет события", "AMQP")
+Rel(worker, emias, "Синхронизирует данные", "HTTPS/API")
+Rel(api, emias, "Передаёт данные", "HTTPS/API")
+Rel(api, pay, "Проводит оплату", "HTTPS/API")
+Rel(api, video, "Создаёт комнаты", "WebRTC")
+
+SHOW_LEGEND()
+@enduml

@@ -1,0 +1,20 @@
+@startuml
+!include ../style.puml
+title Диаграмма коммуникации: видеоконсультация
+
+object "<u>:Пациент</u>" as patient
+object "<u>ui : Витрина</u>" as ui
+object "<u>svc : СервисКонсультаций</u>" as svc
+object "<u>video : ВидеоСервис</u>" as video
+object "<u>db : БД</u>" as db
+object "<u>emias : Очередь ЕМИАС</u>" as emias
+
+patient -- ui : 1: подключиться(ссылка) >
+ui -- video : 1.1: создатьКомнату() >
+video -- ui : 1.2: токен доступа <
+ui -- svc : 2: начатьКонсультацию(id) >
+svc -- db : 2.1: UPDATE статус >
+db -- svc : 2.2: ok <
+svc -- emias : 3: ПередатьСведения() >
+svc -- ui : 4: приём завершён <
+@endumlв

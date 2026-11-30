@@ -1,0 +1,23 @@
+@startuml
+!include <C4/C4_Dynamic>
+title Динамический вид C4: сценарий «Провести видеоконсультацию»
+
+Person(patient, "Пациент")
+Person(doctor, "Врач")
+Container(web, "Веб-клиент", "React")
+Container(api, "Backend API", "Spring Boot")
+ContainerDb(db, "Основная БД", "PostgreSQL")
+ContainerQueue(queue, "Очередь ЕМИАС", "RabbitMQ")
+System_Ext(emias, "ЕМИАС")
+
+RelIndex(1, patient, web, "Подключается к комнате")
+RelIndex(2, doctor, web, "Подключается к комнате")
+RelIndex(3, web, api, "POST /consultations/{id}/start")
+RelIndex(4, api, db, "UPDATE статус='ИДЕТ'")
+RelIndex(5, api, web, "Видеопоток разрешён")
+RelIndex(6, api, db, "UPDATE статус='ЗАВЕРШЕНА'")
+RelIndex(7, api, queue, "Публикует СобытиеЗавершения")
+RelIndex(8, queue, emias, "Передаёт данные о приёме")
+
+SHOW_LEGEND()
+@enduml

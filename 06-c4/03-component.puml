@@ -1,0 +1,35 @@
+@startuml
+!include <C4/C4_Component>
+title Уровень 3 – Components: контейнер «Backend API»
+
+Person(patient, "Пациент")
+Person(doctor, "Врач")
+Container(web, "Веб-клиент", "React")
+
+Container_Boundary(api, "Backend API") {
+    Component(auth, "AuthController", "Spring MVC", "Аутентификация")
+    Component(cons, "ConsultationController", "Spring MVC", "Запись и приём")
+    Component(consSvc, "ConsultationService", "Kotlin", "Логика консультаций")
+    Component(emiasSvc, "EmiasService", "Kotlin", "Интеграция с ЕМИАС")
+    Component(paySvc, "PaymentService", "Kotlin", "Интеграция с оплатой")
+    Component(repo, "JPA Repositories", "Spring Data", "Доступ к данным")
+}
+
+ContainerDb(db, "Основная БД", "PostgreSQL")
+System_Ext(emias, "ЕМИАС")
+System_Ext(pay, "Платёжный шлюз")
+
+Rel(patient, web, "Использует")
+Rel(doctor, web, "Использует")
+Rel(web, auth, "POST /auth")
+Rel(web, cons, "POST /consultations")
+Rel(cons, consSvc, "Вызывает")
+Rel(consSvc, repo, "Использует")
+Rel(consSvc, emiasSvc, "Использует")
+Rel(consSvc, paySvc, "Использует")
+Rel(repo, db, "Читает и пишет", "JDBC")
+Rel(emiasSvc, emias, "HTTPS/API")
+Rel(paySvc, pay, "HTTPS/API")
+
+SHOW_LEGEND()
+@enduml

@@ -1,0 +1,16 @@
+@startuml
+title Диаграмма классов: до рефакторинга
+
+class LogProcessingModule {
+  - connectionString : string
+  - filePath : string
+  - target : string
+  + ProcessLog(line : string) : void
+  - ReadConfig() : void
+  - OpenDbConnection() : void
+  - ParseLine(line : string) : LogEntry
+  - Filter(entry : LogEntry) : bool
+  - Format(entry : LogEntry) : string
+  - WriteToTarget(message : string) : void
+}
+@enduml

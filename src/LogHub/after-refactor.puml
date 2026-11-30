@@ -1,0 +1,38 @@
+@startuml
+title Диаграмма классов: после рефакторинга
+
+interface ILogParser {
+  + Parse(line : string) : LogEntry
+}
+class SimpleLogParser implements ILogParser
+
+interface ILogFilter {
+  + IsMatch(entry : LogEntry) : bool
+}
+class LevelLogFilter implements ILogFilter
+
+interface ILogFormatter {
+  + Format(entry : LogEntry) : string
+}
+class JsonLogFormatter implements ILogFormatter
+
+interface ILogWriter {
+  + Write(message : string) : void
+}
+class ConsoleLogWriter implements ILogWriter
+class TelegramLogWriter implements ILogWriter
+
+class LogProcessor {
+  - parser : ILogParser
+  - filter : ILogFilter
+  - formatter : ILogFormatter
+  - writer : ILogWriter
+  + LogProcessor(parser, filter, formatter, writer)
+  + ProcessLine(line : string) : void
+}
+
+LogProcessor --> ILogParser
+LogProcessor --> ILogFilter
+LogProcessor --> ILogFormatter
+LogProcessor --> ILogWriter
+@enduml

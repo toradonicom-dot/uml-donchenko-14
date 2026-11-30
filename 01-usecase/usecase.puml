@@ -35,16 +35,18 @@ emias -- UC_sync
 pay -- UC_pay
 video -- UC_consult
 
+' Включаемые сценарии (include)
 UC_book ..> UC_auth : <<include>>
-UC_consult ..> UC_auth : <<include>>
 UC_prescribe ..> UC_auth : <<include>>
 UC_book ..> UC_checkpay : <<include>>
 
+' Расширяющие сценарии (extend)
 UC_repeat ..> UC_book : <<extend>>
-UC_cancel ..> UC_book : <<extend>>
 
+' Обобщение для оплаты
 usecase "Оплатить картой" as UC_pay_card
 usecase "Оплатить по СБП" as UC_pay_sbp
 UC_pay_card --|> UC_pay
 UC_pay_sbp --|> UC_pay
+
 @enduml

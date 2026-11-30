@@ -1,0 +1,42 @@
+@startuml
+!include ../style.puml
+title СЦ-02 «Провести видеоконсультацию»: основной сценарий
+
+actor "Пациент" as patient
+actor "Врач" as doctor
+participant "Витрина" as ui
+participant "СервисКонсультаций" as svc
+participant "ВидеоСервис" as video
+database "БД" as db
+queue "Очередь ЕМИАС" as emias
+
+patient -> ui : подключиться(ссылка)
+activate ui
+ui -> video : создатьКомнату()
+activate video
+video -> ui : токен доступа
+deactivate video
+ui -> patient : комната готова
+deactivate ui
+
+doctor -> ui : подключиться(ссылка)
+activate ui
+ui -> svc : начатьКонсультацию(id)
+activate svc
+svc -> db : UPDATE консультация SET статус='ИДЕТ'
+db -> svc : ok
+svc -> ui : консультация начата
+deactivate svc
+ui -> doctor : видеопоток
+deactivate ui
+
+doctor -> svc : завершитьКонсультацию(id)
+activate svc
+svc -> db : UPDATE консультация SET статус='ЗАВЕРШЕНА'
+db -> svc : ok
+opt ЕМИАС доступна
+  svc ->> emias : ПередатьСведения(консультация)
+end
+svc -> doctor : приём завершён
+deactivate svc
+@enduml
