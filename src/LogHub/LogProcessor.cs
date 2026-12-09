@@ -1,5 +1,6 @@
 using LogHub.Filter;
 using LogHub.Formatters;
+using LogHub.Import;
 using LogHub.Parsers;
 using LogHub.Writers;
 
@@ -20,9 +21,13 @@ public class LogProcessor
         _writer = writer;
     }
 
-    public void ProcessLine(string line)
+    // Импорт через стратегию подготовлен с ChatGPT (https://chatgpt.com/).
+    public ImportResult Process(ILogImporter importer) => importer.Import(ProcessEntry);
+
+    public void ProcessLine(string line) => ProcessEntry(_parser.Parse(line));
+
+    private void ProcessEntry(LogEntry entry)
     {
-        var entry = _parser.Parse(line);
         if (_filter.IsMatch(entry))
         {
             var formatted = _formatter.Format(entry);

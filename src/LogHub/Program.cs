@@ -2,9 +2,18 @@
 using LogHub;
 using LogHub.Filter;
 using LogHub.Formatters;
+using LogHub.Graphs;
+using LogHub.Import;
 using LogHub.Parsers;
 using LogHub.Writers;
 using Microsoft.Extensions.DependencyInjection;
+
+// Демонстрация графа и выбор импортёра подготовлены с ChatGPT (https://chatgpt.com/).
+if (args.FirstOrDefault() == "--graph")
+{
+    DependencyGraphDemo.Run();
+    return;
+}
 
 var configPath = Path.GetFullPath(args.Length > 0 ? args[0] : "loghub.json");
 using var document = JsonDocument.Parse(File.ReadAllText(configPath));
@@ -19,8 +28,9 @@ var profile = settings.GetProperty("profile").GetString()
 config.SetValue("profile", profile);
 
 var services = new ServiceCollection();
+var fixedWidthParser = new FixedWidthLogParser(dateWidth, levelWidth);
 services.AddSingleton<IConfigService>(config);
-services.AddSingleton<ILogParser>(_ => new FixedWidthLogParser(dateWidth, levelWidth));
+services.AddSingleton<ILogParser>(fixedWidthParser);
 services.AddSingleton<ILogFilter>(_ => new LevelLogFilter("INFO"));
 services.AddSingleton<ILogFormatter, JsonLogFormatter>();
 
@@ -43,15 +53,26 @@ services.AddSingleton<LogProcessor>();
 using var provider = services.BuildServiceProvider();
 var processor = provider.GetRequiredService<LogProcessor>();
 
-Console.WriteLine($"Профиль: {profile}");
-string[] lines =
+var demoLogs = """
+    2026-11-29 10:00:00 INFO  User logged in
+    2026-11-29 10:05:00 DEBUG Cache hit
+    2026-11-29 10:10:00 ERROR Database failed
+    """;
+
+var sourceName = args.ElementAtOrDefault(1) ?? "memory";
+var sourcePath = args.ElementAtOrDefault(2);
+TextReader OpenInputFile() => File.OpenText(sourcePath
+    ?? throw new ArgumentException($"Укажи путь к входному файлу для источника {sourceName}."));
+
+var importers = new Dictionary<string, Func<ILogImporter>>(StringComparer.OrdinalIgnoreCase)
 {
-    "2026-11-29 10:00:00 INFO  User logged in",
-    "2026-11-29 10:05:00 DEBUG Cache hit",
-    "2026-11-29 10:10:00 ERROR Database failed"
+    ["fixed-width"] = () => new FixedWidthLogImporter(OpenInputFile, fixedWidthParser),
+    ["json"] = () => new JsonLinesLogImporter(OpenInputFile),
+    ["memory"] = () => new InMemoryLogImporter(demoLogs, fixedWidthParser)
 };
 
-foreach (var line in lines)
-{
-    processor.ProcessLine(line);
-}
+var createImporter = importers.GetValueOrDefault(sourceName)
+    ?? throw new ArgumentException($"Неизвестный источник {sourceName}. Доступны: {string.Join(", ", importers.Keys)}.");
+Console.WriteLine($"Профиль: {profile}");
+var result = processor.Process(createImporter());
+Console.WriteLine($"Источник: {sourceName}. Импортировано: {result.Imported}, отклонено: {result.Rejected}.");
