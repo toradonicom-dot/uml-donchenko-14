@@ -1,0 +1,8 @@
+{
+  "profile": "file",
+  "outputFile": "loghub-output.txt",
+  "columns": {
+    "dateWidth": 19,
+    "levelWidth": 5
+  }
+}
