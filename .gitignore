@@ -1,3 +1,8 @@
 ﻿out/
 *.png
 *.svg
+bin/
+obj/
+.vs/
+.idea/
+/src/LogHub/loghub-output.txt
